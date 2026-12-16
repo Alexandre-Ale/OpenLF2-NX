@@ -41,10 +41,16 @@ fetch_source SDL3_ttf-3.2.2.tar.gz https://github.com/libsdl-org/SDL_ttf/release
 [[ $(git -C "$sdl_patch" rev-parse HEAD) == 182e511214d7600e4bdab8606d7caf0ef744afd6 ]]
 [[ $(git -C "$luajit_source" rev-parse HEAD) == c6ffc141a8762b41703f9287d63d93622a13dd8f ]]
 
-if ! git -C "$sdl_source" apply --reverse --check -p3 "$sdl_patch/sdl3-switch.patch" 2>/dev/null; then
+# The overrides below change files the patch adds, so a marker (not a reverse check) says it is applied.
+if [[ ! -f "$sdl_source/.openlf2-switch-patched" ]] &&
+    ! git -C "$sdl_source" apply --reverse --check -p3 "$sdl_patch/sdl3-switch.patch" 2>/dev/null; then
     git -C "$sdl_source" apply --check -p3 "$sdl_patch/sdl3-switch.patch"
     git -C "$sdl_source" apply -p3 "$sdl_patch/sdl3-switch.patch"
 fi
+touch "$sdl_source/.openlf2-switch-patched"
+# OpenLF2's fixes to the backend: audio that keeps several buffers queued, and every connected
+# controller (with sideways Joy-Cons and SL/SR) instead of player 1 only.
+cp -R "$repo_root/dist/switch/sdl3-overrides/." "$sdl_source/src/"
 if ! git -C "$luajit_source" apply --reverse --check "$repo_root/dist/switch/luajit-switch.patch" 2>/dev/null; then
     git -C "$luajit_source" apply --check "$repo_root/dist/switch/luajit-switch.patch"
     git -C "$luajit_source" apply "$repo_root/dist/switch/luajit-switch.patch"

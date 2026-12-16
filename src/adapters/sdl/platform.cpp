@@ -764,6 +764,20 @@ public:
             return SDL_SetRenderDrawColor(renderer_.get(), static_cast<Uint8>(viewport.red), static_cast<Uint8>(viewport.green),
                                           static_cast<Uint8>(viewport.blue), 255) && SDL_RenderClear(renderer_.get());
         };
+        // The window's own clear. On Switch the bars beside the 4:3-ish picture are black rather
+        // than the screen's colour (the menus' blue looked like a stray frame on a TV); the
+        // picture itself keeps the colour.
+        const auto clear_window = [&]() -> bool {
+#ifdef __SWITCH__
+            const SDL_FRect picture{0.0f, 0.0f, static_cast<float>(viewport.width), static_cast<float>(viewport.height)};
+            return SDL_SetRenderDrawColor(renderer_.get(), 0, 0, 0, 255) && SDL_RenderClear(renderer_.get()) &&
+                   SDL_SetRenderDrawColor(renderer_.get(), static_cast<Uint8>(viewport.red), static_cast<Uint8>(viewport.green),
+                                          static_cast<Uint8>(viewport.blue), 255) &&
+                   SDL_RenderFillRect(renderer_.get(), &picture);
+#else
+            return clear();
+#endif
+        };
         const auto area = viewport.render_area.value_or(
             Rectangle{0, 0, viewport.width, viewport.height});
         if (auto prepared = sprite_effects_.prepare(*renderer_, resources_, commands, area); !prepared) return prepared;
@@ -794,7 +808,7 @@ public:
                 SDL_SetRenderTarget(renderer_.get(), nullptr);
                 return drawn;
             }
-            if (!SDL_SetRenderTarget(renderer_.get(), nullptr) || !clear()) return error();
+            if (!SDL_SetRenderTarget(renderer_.get(), nullptr) || !clear_window()) return error();
             if (viewport.render_area
                 && !SDL_SetRenderLogicalPresentation(renderer_.get(), 0, 0,
                                                  SDL_LOGICAL_PRESENTATION_DISABLED)) return error();
@@ -808,7 +822,7 @@ public:
                 return error();
             }
         } else {
-            if (!clear()) return error();
+            if (!clear_window()) return error();
             auto drawn = draw_commands(commands, false);
             if (!drawn) return drawn;
         }
@@ -1199,11 +1213,16 @@ private:
         if (!bytes) return std::unexpected(bytes.error());
         return decoder_.open(std::move(*bytes));
     }
-    // Keeps about a third of a second queued; at the end the track starts again (the original
-    // rewinds on EC_COMPLETE).
+    // Keeps about a third of a second queued (a full second on Switch, where the interpreted
+    // scripts can hold the main thread long enough to drain a shorter queue); at the end the
+    // track starts again (the original rewinds on EC_COMPLETE).
     Result<void> feed_music() {
         if (!music_running_ || !track_) return {};
+#ifdef __SWITCH__
+        constexpr int target_bytes = music_rate * 4;
+#else
         constexpr int target_bytes = music_rate * 4 / 3;
+#endif
         std::vector<std::int16_t> samples(4096);
         int empty_reads = 0;
         while (SDL_GetAudioStreamQueued(music_stream_.get()) < target_bytes) {

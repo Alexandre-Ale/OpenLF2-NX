@@ -4,6 +4,7 @@
 local transport = require("base/game/network")
 local controls = require("base/ui/controls")
 local font = require("base/ui/font")
+local pointer = require("base/ui/pointer")
 local i18n = require("base/i18n/i18n")
 local sounds = require("base/game/sounds")
 local navigation = require("base/ui/navigation")
@@ -125,7 +126,7 @@ function screen.draw(state, context)
         if inside(input, 0x104, 0x150, 0x223, 0x169) then sprite(12, 0x149, 0x150) end
     end
     if state.message then font.gdi(context, i18n.clip(state.message, 94), 10, 510) end
-    context.image("pe/lf2_cursor", math.min(state.pointer_x, 0x307), math.min(state.pointer_y + 2, 0x217), true)
+    pointer.draw(context.image, state.pointer_x, state.pointer_y)
 end
 function screen.describe(state)
     return "network_page=" .. state.page .. " phase=" .. state.session.phase .. (state.message and " error=" .. state.message or "")

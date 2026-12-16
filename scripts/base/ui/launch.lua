@@ -3,6 +3,7 @@
 
 local controls = require("base/ui/controls")
 local font = require("base/ui/font")
+local pointer = require("base/ui/pointer")
 local i18n = require("base/i18n/i18n")
 local sounds = require("base/game/sounds")
 local options = require("base/game/options")
@@ -687,7 +688,7 @@ function screen.update(state, flow_input, context)
         local exit_pointed = inside(input, 0, 0x202, 0x3e, 0x217)
         text(state, i18n.tr("Exit"), 12, 0x205, exit_pointed and 0xffffff or 0x5077d0)
         -- The cursor sprite, clamped to stay on screen.
-        image(state, "pe/lf2_cursor", math.min(input.pointer_x, 0x307), math.min(input.pointer_y + 2, 0x217), true)
+        pointer.draw(function(...) image(state, ...) end, input.pointer_x, input.pointer_y)
         -- The bottom-left Exit shortcut is shared by the launch screen's pages.
         if input.click and input.pointer_x < 0x3f and input.pointer_y >= 0x202 then context.action("quit") end
     end

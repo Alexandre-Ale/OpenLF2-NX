@@ -4,6 +4,7 @@
 local title = {}
 local constants = require("base/game/constants")
 local navigation = require("base/ui/input")
+local pointer = require("base/ui/pointer")
 local sounds = require("base/game/sounds")
 local controls = require("base/ui/controls")
 local font = require("base/ui/font")
@@ -84,7 +85,7 @@ function title.draw(state, context)
             end
         end
     end
-    context.image("pe/lf2_cursor", math.min(state.pointer_x, 0x307), math.min(state.pointer_y + 2, 0x217), true)
+    pointer.draw(context.image, state.pointer_x, state.pointer_y)
 end
 function title.describe(state)
     return string.format("selection=%d key_list=%d", state.selection, state.key_list)

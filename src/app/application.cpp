@@ -958,7 +958,12 @@ Result<void> run(const Configuration& config) {
         ", network_profile=\"" + *profile + "\", recording_version=" + std::to_string(constants->second) + network_options +
 #if defined(__SWITCH__) || defined(__vita__) || defined(OPENLF2_PS5)
         ", default_controller=true" +
-#else
+#endif
+#ifdef __SWITCH__
+        // No mouse on Switch: the menus' arrow cursor only got in the way of the controller.
+        ", hide_pointer=true" +
+#endif
+#if !defined(__SWITCH__) && !defined(__vita__) && !defined(OPENLF2_PS5)
         (config.default_controller ? ", default_controller=true" : "") +
 #endif
         (config.preview_backgrounds ? ", start_screen=\"backgrounds\"" : "") +

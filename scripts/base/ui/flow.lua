@@ -5,6 +5,7 @@ local constants = require("base/game/constants")
 local virtual_keys = constants.virtual_keys
 -- Session-owned screen routing. Base screens and replacements share this API.
 local title = require("base/ui/title")
+local pointer = require("base/ui/pointer")
 local speed = require("base/game/speed")
 local controls = require("base/ui/controls")
 local music = require("base/game/music")
@@ -52,6 +53,7 @@ local function can_drop_replay(state)
         or (state.active == "launch" and state.launch.page == "menu"))
 end
 function flow.create(options)
+    pointer.configure(options)
     local settings = controls.load(options.default_controller)
     -- OpenLF2's own options (base/game/options), e.g. the unlocked characters.
     user_options.start()

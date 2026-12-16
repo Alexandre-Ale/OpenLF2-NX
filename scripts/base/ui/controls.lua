@@ -8,6 +8,8 @@ local controls = {}
 
 local actions = {"u", "d", "l", "r", "c", "b", "f"}
 local key_names = {"up", "down", "left", "right", "attack", "jump", "defend"}
+-- Controller button numbers of the left and right shoulder buttons (the platform's numbering).
+local shoulder_buttons = {4, 5}
 local loaded -- the current settings, for player names
 local default_controller = false
 
@@ -189,7 +191,17 @@ local function map_keys(settings, input)
                     if pad.dirs[direction] and not input[slot]:find(actions[index], 1, true) then letters[#letters + 1] = actions[index] end
                 end
                 for index = 5, 7 do
-                    if pad.buttons[set.buttons[index - 4]] and not input[slot]:find(actions[index], 1, true) then
+                    local held = pad.buttons[set.buttons[index - 4]]
+                    -- The shoulder buttons (L/R, and SL/SR on a sideways Joy-Con) defend too, unless
+                    -- the set already uses them for attack or jump.
+                    if index == 7 and not held then
+                        for _, shoulder in ipairs(shoulder_buttons) do
+                            if pad.buttons[shoulder] and shoulder ~= set.buttons[1] and shoulder ~= set.buttons[2] then
+                                held = true
+                            end
+                        end
+                    end
+                    if held and not input[slot]:find(actions[index], 1, true) then
                         letters[#letters + 1] = actions[index]
                     end
                 end

@@ -7,6 +7,7 @@
 -- focus, Enter/A confirm, Escape/B (or the back button again) stay; a mouse click or a tap presses a button.
 local navigation = require("base/ui/navigation")
 local font = require("base/ui/font")
+local pointer = require("base/ui/pointer")
 local i18n = require("base/i18n/i18n")
 local sounds = require("base/game/sounds")
 local constants = require("base/game/constants")
@@ -87,7 +88,7 @@ function dialog.draw(state, context)
     button(context, state, stay_button, kind.stay)
     -- The pointer, for the mouse (a keyboard or controller focus parks it on a button).
     if state.nav.mode == "pointer" then
-        context.image("pe/lf2_cursor", math.min(state.pointer_x, 0x307), math.min(state.pointer_y + 2, 0x217), true)
+        pointer.draw(context.image, state.pointer_x, state.pointer_y)
     end
 end
 

@@ -3,6 +3,7 @@ version=1
 api=1
 # The original's 794x550 client area; the host window opens with it before any script runs.
 window=794x550
+module=ui/pointer|ui/pointer.lua
 module=ui/title|ui/title.lua
 module=game/constants|game/constants.lua
 module=game/collision|game/collision.lua
