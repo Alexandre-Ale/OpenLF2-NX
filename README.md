@@ -9,7 +9,7 @@ It recreates the original’s fast, side-view fighting gameplay and supports mod
 
 -- Release contains the .nsp file with a custom cover that fits the console better, enjoy it!
 
--- Fixed the choppy music: The cause was in the sound code the project uses for the Switch (an SDL add-on fetched by the build script). It waited for each chunk of audio to finish before sending the next, so only one was ever playing. Every switch between chunks left a tiny gap, which is the stutter you heard.
+-- Fixed the choppy music: The cause was in the sound code the project uses for the Switch (an SDL add-on fetched by the build script). It waited for each chunk of audio to finish before sending the next, so only one was ever playing. Every switch between chunks left a tiny gap, which is the stutter you can hear in the main OpenLF2 build.
 
 It now keeps 3 chunks queued.
 On Switch, the game also keeps 1 second of music ready instead of a third of a second, so a slow frame doesn't cut the sound.
