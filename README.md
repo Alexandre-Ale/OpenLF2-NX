@@ -5,6 +5,22 @@
 OpenLF2 is a playable, open-source reimplementation of **Little Fighter 2 v2.0a**.
 It recreates the original’s fast, side-view fighting gameplay and supports mods.
 
+## Switch Version changes!!!
+
+-- Release contains the .nsp file with a custom cover that fits the console better, enjoy it!
+
+-- Fixed the choppy music: The cause was in the sound code the project uses for the Switch (an SDL add-on fetched by the build script). It waited for each chunk of audio to finish before sending the next, so only one was ever playing. Every switch between chunks left a tiny gap, which is the stutter you heard.
+
+It now keeps 3 chunks queued.
+On Switch, the game also keeps 1 second of music ready instead of a third of a second, so a slow frame doesn't cut the sound.
+Sound effects should also sound cleaner, because they had the same problem.
+
+-- No more mouse cursor in the menus: That arrow is a sprite the game draws itself. On Switch it is no longer drawn in the first menus, the title screen, the network screen or the quit dialog. Touch still works.
+
+-- No mode blue border in the menus: The bars at the sides of the screen are now black on Switch. The inside of the menu keeps its original color. Other systems are unchanged.
+
+-- Also defend with L/R: For any controller, L and R now also defend, in addition to the button you already use. If a player assigned L or R to attack or jump, that assignment comes first.
+
 ## What you can play
 
 - Versus, Stage, Battle, Championship, Team Championship, and Demo modes
