@@ -7,6 +7,8 @@ It recreates the original’s fast, side-view fighting gameplay and supports mod
 
 ## Switch Version changes!!!
 
+-- Multiplayer up to 4 players now finally works! Connect the controllers on the console UI and the game should recognize properly.
+
 -- Release contains the .nsp file with a custom cover that fits the console better, enjoy it!
 
 -- Fixed the choppy music: The cause was in the sound code the project uses for the Switch (an SDL add-on fetched by the build script). It waited for each chunk of audio to finish before sending the next, so only one was ever playing. Every switch between chunks left a tiny gap, which is the stutter you can hear in the main OpenLF2 build.
