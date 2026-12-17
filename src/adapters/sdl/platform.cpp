@@ -12,6 +12,7 @@
 #include "window_icon.hpp" // generated from the SVG icon by tools/icons/make_icons.py
 #endif
 #include <algorithm>
+#include <climits>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
@@ -380,11 +381,10 @@ public:
             }
             // Best-effort: an out-of-range or rumble-incapable controller is silently skipped,
             // never an error (see RumbleCommand's own documentation).
-            if (command.pad_index < 0 || static_cast<std::size_t>(command.pad_index) >= gamepads_.size()) continue;
-            auto entry = gamepads_.begin();
-            std::advance(entry, command.pad_index);
+            const auto pads = ordered_gamepads();
+            if (command.pad_index < 0 || static_cast<std::size_t>(command.pad_index) >= pads.size()) continue;
             const auto strength = static_cast<Uint16>(std::clamp(command.strength, 0, 100) * 65535 / 100);
-            SDL_RumbleGamepad(entry->second.get(), strength, strength, duration_ms);
+            SDL_RumbleGamepad(pads[static_cast<std::size_t>(command.pad_index)], strength, strength, duration_ms);
         }
         return {};
     }
@@ -1039,6 +1039,24 @@ private:
             gamepads_.emplace(id, std::move(handle));
         }
     }
+    // The open controllers in player order: the order they were connected, except on Switch,
+    // where the console's own player numbers (P1 ... P8, handheld as P1) decide, so the
+    // controller the system lit as player 2 is player 2 in the game too.
+    std::vector<SDL_Gamepad*> ordered_gamepads() const {
+        std::vector<SDL_Gamepad*> pads;
+        pads.reserve(gamepads_.size());
+        for (const auto& entry : gamepads_) pads.push_back(entry.second.get());
+#ifdef __SWITCH__
+        std::stable_sort(pads.begin(), pads.end(), [](SDL_Gamepad* a, SDL_Gamepad* b) {
+            const auto rank = [](SDL_Gamepad* pad) {
+                const int index = SDL_GetGamepadPlayerIndex(pad);
+                return index < 0 ? INT_MAX : index;
+            };
+            return rank(a) < rank(b);
+        });
+#endif
+        return pads;
+    }
     // Keeps the controllers open while events pass, whichever loop reads them.
     void observe(const SDL_Event& event) {
         if (event.type == SDL_EVENT_GAMEPAD_ADDED) open_gamepad(event.gdevice.which);
@@ -1051,9 +1069,8 @@ private:
             SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, SDL_GAMEPAD_BUTTON_BACK,
             SDL_GAMEPAD_BUTTON_START, SDL_GAMEPAD_BUTTON_LEFT_STICK, SDL_GAMEPAD_BUTTON_RIGHT_STICK};
         std::vector<PadState> pads;
-        for (const auto& entry : gamepads_) {
+        for (auto* pad : ordered_gamepads()) {
             if (pads.size() == max_pads) break;
-            auto* pad = entry.second.get();
             PadState state;
             state.up = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_UP) || SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFTY) < -threshold;
             state.down = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_DOWN) || SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFTY) > threshold;

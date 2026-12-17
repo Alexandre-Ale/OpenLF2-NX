@@ -310,6 +310,20 @@ static void SWITCH_JoystickUpdate(SDL_Joystick *joystick)
     if (!left_joycon && !right_joycon) {
         r = padGetStickPos(&entry->pad, 1);
     }
+    // A single Joy-Con reports its stick as if held upright, so turn it to match the sideways
+    // hold (SL/SR on top), the same turn as its buttons above. Sideways, a left Joy-Con's
+    // bottom points right and its rail side points up; a right Joy-Con's top points right and
+    // its rail side (its left) points up. Re-checked every frame, so it follows the controller
+    // as it is detached, attached or paired.
+    if (left_joycon) {
+        const HidAnalogStickState upright = l;
+        l.x = -upright.y;
+        l.y = upright.x;
+    } else if (right_joycon) {
+        const HidAnalogStickState upright = l;
+        l.x = upright.y;
+        l.y = -upright.x;
+    }
     SDL_SendJoystickAxis(timestamp, joystick, 0, clamp_axis(l.x));
     SDL_SendJoystickAxis(timestamp, joystick, 1, clamp_axis(-l.y));
     SDL_SendJoystickAxis(timestamp, joystick, 2, clamp_axis(r.x));

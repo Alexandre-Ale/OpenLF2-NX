@@ -97,11 +97,17 @@ function controls.load(use_default_controller)
         if stored and stored.controls ~= nil then problem = "invalid controls in the configuration" end
         settings = read_control_file()
         settings.source = "control.txt"
-        if default_controller then
-            -- Console builds default the first player to the first controller until saved.
-            settings.sets[1].device = constants.input_devices.controller_one
-            settings.sets[1].buttons = {0, 1, 2}
-            settings.source = "controller default"
+        if default_controller then settings.source = "controller default" end
+    end
+    if default_controller then
+        -- Console builds have no keyboard: every player still on the keyboard takes the
+        -- controller of its own number (player 1 the first controller, player 2 the second...),
+        -- with A attack, B jump and X defend. Players saved with a controller keep it.
+        for set = 1, 4 do
+            if settings.sets[set].device == constants.input_devices.keyboard then
+                settings.sets[set].device = constants.input_devices.controller_one + set - 1
+                settings.sets[set].buttons = {0, 1, 2}
+            end
         end
     end
     settings.problem = problem
